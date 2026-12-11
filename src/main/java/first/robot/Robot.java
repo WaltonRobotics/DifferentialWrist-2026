@@ -31,7 +31,7 @@ public class Robot extends TimedRobot {
     public void robotPeriodic() {
         CommandScheduler.getInstance().run();
 
-        m_wrist.setVelocityFront(supp_controllerLeftY.getAsDouble() * .1);
-        m_wrist.setVelocityBack(supp_controllerRightY.getAsDouble() * .1);
+        m_wrist.setVelocityFrontRight(supp_controllerLeftY.getAsDouble() * .1);
+        m_wrist.setVelocityBackLeft(supp_controllerRightY.getAsDouble() * .1);
     }
 }

@@ -14,60 +14,60 @@ public class Constants {
     public static final CANBus kCANBus = new CANBus("rio");
 
     public static class WristK {
-        public static final int kFrontCANID = 20;
-        public static final int kBackCANID = 21;
+        public static final int kFrontRightCANID = 20;
+        public static final int kBackLeftCANID = 21;
 
-        public static final double kFrontGearing = 36.16;
-        public static final double kBackGearing = 36.16;
+        public static final double kFrontRightGearing = 36.16;
+        public static final double kBackLeftGearing = 36.16;
 
-        private static final Slot0Configs kFrontSlot0Configs = new Slot0Configs()
+        private static final Slot0Configs kFrontRightSlot0Configs = new Slot0Configs()
             .withKS(0)
             .withKV(0)
             .withKA(0)
             .withKP(1)
             .withKI(0)
             .withKD(0);
-        private static final CurrentLimitsConfigs kFrontCurrentLimitsConfigs = new CurrentLimitsConfigs()
+        private static final CurrentLimitsConfigs kFrontRightCurrentLimitsConfigs = new CurrentLimitsConfigs()
             .withStatorCurrentLimit(10)
             .withSupplyCurrentLimit(10);
-        private static final MotorOutputConfigs kFrontOutputConfigs = new MotorOutputConfigs()
+        private static final MotorOutputConfigs kFrontRightOutputConfigs = new MotorOutputConfigs()
             .withInverted(InvertedValue.Clockwise_Positive)
             .withNeutralMode(NeutralModeValue.Brake);
-        private static final FeedbackConfigs kFrontFeedbackConfigs = new FeedbackConfigs()
-            .withSensorToMechanismRatio(kFrontGearing);
-        private static final VoltageConfigs kFrontVoltageConfigs = new VoltageConfigs()
+        private static final FeedbackConfigs kFrontRightFeedbackConfigs = new FeedbackConfigs()
+            .withSensorToMechanismRatio(kFrontRightGearing);
+        private static final VoltageConfigs kFrontRightVoltageConfigs = new VoltageConfigs()
             .withPeakForwardVoltage(3)
             .withPeakReverseVoltage(3);
-        public static final TalonFXConfiguration kFrontTalonFXConfiguration = new TalonFXConfiguration()
-            .withSlot0(kFrontSlot0Configs)
-            .withCurrentLimits(kFrontCurrentLimitsConfigs)
-            .withMotorOutput(kFrontOutputConfigs)
-            .withFeedback(kFrontFeedbackConfigs)
-            .withVoltage(kFrontVoltageConfigs);
+        public static final TalonFXConfiguration kFrontRightTalonFXConfiguration = new TalonFXConfiguration()
+            .withSlot0(kFrontRightSlot0Configs)
+            .withCurrentLimits(kFrontRightCurrentLimitsConfigs)
+            .withMotorOutput(kFrontRightOutputConfigs)
+            .withFeedback(kFrontRightFeedbackConfigs)
+            .withVoltage(kFrontRightVoltageConfigs);
 
-        public static final Slot0Configs kBackSlot0Configs = new Slot0Configs()
+        public static final Slot0Configs kBackLeftSlot0Configs = new Slot0Configs()
             .withKS(0)
             .withKV(0)
             .withKA(0)
             .withKP(1)
             .withKI(0)
             .withKD(0);
-        private static final CurrentLimitsConfigs kBackCurrentLimitsConfigs = new CurrentLimitsConfigs()
+        private static final CurrentLimitsConfigs kBackLeftCurrentLimitsConfigs = new CurrentLimitsConfigs()
             .withStatorCurrentLimit(10)
             .withSupplyCurrentLimit(10);
-        private static final MotorOutputConfigs kBackOutputConfigs = new MotorOutputConfigs()
+        private static final MotorOutputConfigs kBackLeftOutputConfigs = new MotorOutputConfigs()
             .withInverted(InvertedValue.Clockwise_Positive)
             .withNeutralMode(NeutralModeValue.Brake);
-        private static final FeedbackConfigs kBackFeedbackConfigs = new FeedbackConfigs()
-            .withSensorToMechanismRatio(kFrontGearing);
-        private static final VoltageConfigs kBackVoltageConfigs = new VoltageConfigs()
+        private static final FeedbackConfigs kBackLeftFeedbackConfigs = new FeedbackConfigs()
+            .withSensorToMechanismRatio(kBackLeftGearing);
+        private static final VoltageConfigs kBackLeftVoltageConfigs = new VoltageConfigs()
             .withPeakForwardVoltage(3)
             .withPeakReverseVoltage(3);
-        public static final TalonFXConfiguration kBackTalonFXConfiguration = new TalonFXConfiguration()
-            .withSlot0(kBackSlot0Configs)
-            .withCurrentLimits(kBackCurrentLimitsConfigs)
-            .withMotorOutput(kBackOutputConfigs)
-            .withFeedback(kBackFeedbackConfigs)
-            .withVoltage(kBackVoltageConfigs);
+        public static final TalonFXConfiguration kBackLeftTalonFXConfiguration = new TalonFXConfiguration()
+            .withSlot0(kBackLeftSlot0Configs)
+            .withCurrentLimits(kBackLeftCurrentLimitsConfigs)
+            .withMotorOutput(kBackLeftOutputConfigs)
+            .withFeedback(kBackLeftFeedbackConfigs)
+            .withVoltage(kBackLeftVoltageConfigs);
     }
 }
