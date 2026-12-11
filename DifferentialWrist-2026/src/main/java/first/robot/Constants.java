@@ -14,8 +14,8 @@ public class Constants {
     public static final CANBus kCANBus = new CANBus("wrist");
 
     public static class WristK {
-        public static final int kFrontCANID = 0;
-        public static final int kBackCANID = 1;
+        public static final int kFrontCANID = 20;
+        public static final int kBackCANID = 21;
 
         public static final double kFrontGearing = 36.16;
         public static final double kBackGearing = 36.16;
