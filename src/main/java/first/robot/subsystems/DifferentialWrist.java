@@ -1,12 +1,18 @@
 package first.robot.subsystems;
 
+import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import first.robot.Constants;
+import first.util.WaltLogger;
+import first.util.WaltLogger.DoubleLogger;
+
+import static edu.wpi.first.units.Units.Rotations;
 import static first.robot.Constants.WristK.*;
 
 public class DifferentialWrist extends SubsystemBase {
@@ -16,8 +22,16 @@ public class DifferentialWrist extends SubsystemBase {
     private final VelocityVoltage m_frontRightVelocityRequest = new VelocityVoltage(0).withEnableFOC(false);
     private final VelocityVoltage m_backLeftVelocityRequest = new VelocityVoltage(0).withEnableFOC(false);
 
+    private final MotionMagicDutyCycle m_frontRightMMDCRequest = new MotionMagicDutyCycle(Rotations.of(0));
+    private final MotionMagicDutyCycle m_backLeftMMDCRequest = new MotionMagicDutyCycle(Rotations.of(0));
+
     private final String kFrontRightLogTab = "/FrontRight";
     private final String kBackLeftLogTab = "/BackLeft";
+
+    private final DoubleLogger log_frontRightPositionRots = WaltLogger.logDouble(kFrontRightLogTab, "positionRPS");
+    private final DoubleLogger log_backLeftPositionRots = WaltLogger.logDouble(kBackLeftLogTab, "positionRots");
+    private final DoubleLogger log_frontRightSpeedRPS = WaltLogger.logDouble(kFrontRightLogTab, "speedRPS");
+    private final DoubleLogger log_backLeftSpeedRPS = WaltLogger.logDouble(kBackLeftLogTab, "speedRPS");
 
     // TODO: add encoders
 
@@ -26,12 +40,19 @@ public class DifferentialWrist extends SubsystemBase {
         m_backLeft.getConfigurator().apply(kBackLeftTalonFXConfiguration);
     }
 
+    // homing method for encoder cope
+    public void setHome() {
+        m_frontRight.setPosition(0);
+        m_backLeft.setPosition(0);
+    }
+
+    // VELOCITY METHODS
     public void setVelocityFrontRight(double RPS) {
         m_frontRight.setControl(m_frontRightVelocityRequest.withVelocity(RPS));
     }
 
     public Command setVelocityFrontRightCmd(double RPS) {
-        return Commands.run(() -> m_frontRight.setControl(m_frontRightVelocityRequest.withVelocity(RPS)));
+        return runOnce(() -> setVelocityFrontRight(RPS));
     }
 
      public void setVelocityBackLeft(double RPS) {
@@ -39,7 +60,7 @@ public class DifferentialWrist extends SubsystemBase {
     }
 
     public Command setVelocityBackLeftCmd(double RPS) {
-        return Commands.run(() -> m_backLeft.setControl(m_backLeftVelocityRequest.withVelocity(RPS)));
+        return runOnce(() -> setVelocityBackLeft(RPS));
     }
 
     public void setVelocityFrontRightBackLeft(double RPS) {
@@ -54,33 +75,81 @@ public class DifferentialWrist extends SubsystemBase {
         );
     }
 
-    @Override
-    public void periodic() {
-
+    // POSITION METHODS
+    public void setPositionFrontRight(double rots) {
+        m_frontRight.setControl(m_frontRightMMDCRequest.withPosition(rots));
     }
 
-    /*
-    setVelocityFrontRight(double RPS)
+    public Command setPositionFrontRightCmd(double rots) {
+        return runOnce(() -> setPositionFrontRight(rots));
+    }
 
-    setVelocityBackLeft(double RPS)
+     public void setPositionBackLeft(double rots) {
+        m_backLeft.setControl(m_backLeftMMDCRequest.withPosition(rots));
+    }
 
-    setPositionFrontRight(Rotations rots)
+    public Command setPositionBackLeftCmd(double rots) {
+        return runOnce(() -> setPositionBackLeft(rots));
+    }
 
-    setPositionBackLeft(Rotations rots)
+    public void setPositionFrontRightBackLeft(double rots) {
+        setPositionFrontRight(rots);
+        setPositionBackLeft(rots);
+    }
 
-    getVelocityFrontRight()
+    public Command setPositionFrontRightBackLeftCmd(double rots) {
+        return Commands.parallel(
+            setPositionFrontRightCmd(rots),
+            setPositionBackLeftCmd(rots)
+        );
+    }
 
-    getVelocityBackLeft()
+    // IMPORTANT METHODS
+    public double getPivotTiltRots() {
+        return (m_frontRight.getPosition().getValueAsDouble() + m_backLeft.getPosition().getValueAsDouble()) / 2;
+    }
 
-    getPositionFrontRight()
+    public double getHandTwistRots() {
+        return (m_frontRight.getPosition().getValueAsDouble() - m_backLeft.getPosition().getValueAsDouble()) / 2;
+    }
 
-    getPositionBackLeft()
+    public void setPivotTiltRots(double tiltRots) {
+        setWristPositionRots(tiltRots, getHandTwistRots());
+    }
 
-    tiltPivot(idk)
+    public Command setPivotTiltRotsCmd(double tiltRots) {
+        return setWristPositionRotsCmd(tiltRots, getHandTwistRots());
+    }
 
-    twistHand(idk)
+    public void setHandTwistRots(double twistRots) {
+        setWristPositionRots(getPivotTiltRots(), twistRots);
+    }
 
-    */
+    public Command setHandTwistRotsCmd(double twistRots) {
+        return setWristPositionRotsCmd(getPivotTiltRots(), twistRots);
+    }
+
+    public void setWristPositionRots(double tiltRots, double twistRots) {
+        double clampedTiltRots = MathUtil.clamp(tiltRots, kPivotMinRots, kPivotMaxRots);
+        setPositionFrontRight(clampedTiltRots + twistRots);
+        setPositionBackLeft(clampedTiltRots - twistRots);
+    }
+
+    public Command setWristPositionRotsCmd(double tiltRots, double twistRots) {
+        double clampedTiltRots = MathUtil.clamp(tiltRots, kPivotMinRots, kPivotMaxRots);
+        return runOnce(() -> {
+            setPositionFrontRight(clampedTiltRots + twistRots);
+            setPositionBackLeft(clampedTiltRots - twistRots);
+        });
+    }
+
+    @Override
+    public void periodic() {
+        log_frontRightPositionRots.accept(m_frontRight.getPosition().getValueAsDouble());
+        log_backLeftPositionRots.accept(m_backLeft.getPosition().getValueAsDouble());
+        log_frontRightSpeedRPS.accept(m_frontRight.getVelocity().getValueAsDouble());
+        log_backLeftSpeedRPS.accept(m_backLeft.getVelocity().getValueAsDouble());
+    }
 
     /*
     --- EXPLAINATION ---
@@ -127,5 +196,28 @@ public class DifferentialWrist extends SubsystemBase {
             ω₁ = tilt speed for tilt only and ω₁ = twist speed for twist only, so for both ω₁ = tilt speed + twist speed.
             ω₂ = tilt speed for tilt only and ω₂ = -twist speed for twist only, so for both ω₂ = tilt speed - twist speed.
         Using these equations, we can control the wrist to any tilt or twist angular position or angular velocity we desire.
+    */
+
+    /*
+    setVelocityFrontRight(double RPS)
+
+    setVelocityBackLeft(double RPS)
+
+    setPositionFrontRight(Rotations rots)
+
+    setPositionBackLeft(Rotations rots)
+
+    getVelocityFrontRight()
+
+    getVelocityBackLeft()
+
+    getPositionFrontRight()
+
+    getPositionBackLeft()
+
+    tiltPivot(idk)
+
+    twistHand(idk)
+
     */
 }

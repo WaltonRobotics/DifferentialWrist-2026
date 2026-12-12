@@ -7,31 +7,37 @@ package first.robot;
 import java.util.function.DoubleSupplier;
 
 import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import first.robot.Constants;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import first.robot.subsystems.DifferentialWrist;
 
 public class Robot extends TimedRobot {
-    private XboxController m_controller = new XboxController(0);
+    private CommandXboxController m_controller = new CommandXboxController(0);
 
     private DifferentialWrist m_wrist = new DifferentialWrist();
 
-    private DoubleSupplier supp_controllerLeftY = () -> m_controller.getLeftY();
     private DoubleSupplier supp_controllerRightY = () -> m_controller.getRightY();
+    private DoubleSupplier supp_controllerLeftY = () -> m_controller.getLeftY();
 
-    // private final Trigger trg_toggleEnableWrist = m_controller.a TODO: trigger is gone bruh
+    private Trigger trg_wristToPos = m_controller.a();
 
     public Robot() {}
 
-    // public void configureBindings() {
-    // }
+    public void configureBindings() {
+        trg_wristToPos.onTrue(m_wrist.setWristPositionRotsCmd(0, 0));
+    }
+
+    @Override
+    public void teleopInit() {
+        m_wrist.setHome();
+    }
 
     @Override
     public void robotPeriodic() {
         CommandScheduler.getInstance().run();
 
-        m_wrist.setVelocityFrontRight(supp_controllerLeftY.getAsDouble() * .1);
-        m_wrist.setVelocityBackLeft(supp_controllerRightY.getAsDouble() * .1);
+        m_wrist.setVelocityFrontRight(supp_controllerRightY.getAsDouble() * .1);
+        m_wrist.setVelocityBackLeft(supp_controllerLeftY.getAsDouble() * .1);
     }
 }

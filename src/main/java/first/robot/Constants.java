@@ -22,6 +22,9 @@ public class Constants {
         public static final double kFrontRightGearing = 36.16;
         public static final double kBackLeftGearing = 36.16;
 
+        public static final double kPivotMinRots = -0.24;
+        public static final double kPivotMaxRots = 0.24;
+
         private static final Slot0Configs kFrontRightSlot0Configs = new Slot0Configs()
             .withKS(0)
             .withKV(0)
