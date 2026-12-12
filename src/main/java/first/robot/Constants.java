@@ -13,6 +13,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 public class Constants {
     public static final CANBus kCANBus = new CANBus("rio");
 
+    public static final boolean kDebugLoggingEnabled = true;
+    public static final boolean kDataLoggingEnabled = true;
     public static class WristK {
         public static final int kFrontRightCANID = 20;
         public static final int kBackLeftCANID = 21;
